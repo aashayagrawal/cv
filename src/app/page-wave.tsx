@@ -107,13 +107,20 @@ function drawMedia(root: Element, { width, height, scale, background }: CaptureR
   for (const media of visibleMedia(root, height)) {
     if (!canDraw(media) || isHidden(media, root)) continue;
     const rect = media.getBoundingClientRect();
+    // The page draws the media inside its 1px border, not across it; drawn
+    // over the whole box it would sit a pixel off and jump when the page
+    // takes over from the picture.
+    const left = rect.left + media.clientLeft;
+    const top = rect.top + media.clientTop;
+    const width = rect.width - media.clientLeft * 2;
+    const height = rect.height - media.clientTop * 2;
     context.save();
     context.beginPath();
-    context.roundRect(rect.left, rect.top, rect.width, rect.height, 8);
+    context.roundRect(left, top, width, height, Math.max(0, 8 - media.clientLeft));
     context.clip();
     context.fillStyle = "#f5f5f5";
-    context.fillRect(rect.left, rect.top, rect.width, rect.height);
-    if (isReady(media)) context.drawImage(media, rect.left, rect.top, rect.width, rect.height);
+    context.fillRect(left, top, width, height);
+    if (isReady(media)) context.drawImage(media, left, top, width, height);
     context.restore();
     context.strokeStyle = "#F3F3F3";
     context.lineWidth = 1;
