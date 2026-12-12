@@ -30,6 +30,13 @@ const WAVE_STYLE = {
   hairlineFade: 0.7,
   particleLife: 0.7,
 };
+// A little more glow on the front and edges, and more particles, over each
+// type's own defaults (vertical 0.92 / 0.82 / 64, center 0.6 / 0.6 / 89).
+// On the light page the library fades colour to 60% of these.
+const GLOW_STYLE = {
+  vertical: { strength: 1.1, rimStrength: 1.0, rimWidth: 18, gatherGlow: 0.45, particleCount: 110 },
+  center: { strength: 0.75, rimStrength: 0.75, rimWidth: 18, particleCount: 140 },
+};
 // The longest a slow picture may hold the wave back; its lens eases in late.
 const PREPARE_TIMEOUT = 120;
 // The longest the wave waits for the revealed view's media to load.
@@ -205,6 +212,8 @@ export function PageWave({
   const wave = useRef<DistortionWaveHandle>(null);
   const [revealed, setRevealed] = useState(false);
   const [resolution] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5));
+  // Kept stable so the wave does not rebuild its style on every render.
+  const [waveStyle] = useState(() => ({ ...WAVE_STYLE, ...GLOW_STYLE[type] }));
 
   const capture: CaptureFunction = (request) => {
     // The page's own view, not a hidden copy inside a wave.
@@ -301,7 +310,7 @@ export function PageWave({
       revealed={revealed}
       type={type}
       palette="colorful"
-      waveStyle={WAVE_STYLE}
+      waveStyle={waveStyle}
       resolution={resolution}
       source={source}
       focus={focus}
